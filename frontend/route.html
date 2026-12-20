@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeRide — Route Check &amp; Ride Simulator</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="scene-3d-bg" aria-hidden="true">
+    <div class="horizon-glow"></div>
+    <div class="grid-floor-3d"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <a href="/" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M12 8v4"></path>
+              <path d="M12 16h.01"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">SafeRide</span>
+            <span class="brand-subtitle" data-i18n="brand_sub">Tamil Nadu Road Safety</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/" class="nav-link" data-i18n="nav_map">Risk Map</a>
+        <a href="/route.html" class="nav-link active" data-i18n="nav_route">Route Check</a>
+        <a href="/detect.html" class="nav-link" data-i18n="nav_detect">Violation AI</a>
+        <a href="/dashboard.html" class="nav-link" data-i18n="nav_dashboard">Dashboard</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="toggle-group" role="group" aria-label="User Mode">
+          <button type="button" class="toggle-btn" data-mode-btn="two_wheeler" data-i18n="mode_two_wheeler">Two-Wheeler</button>
+          <button type="button" class="toggle-btn" data-mode-btn="pedestrian" data-i18n="mode_pedestrian">Pedestrian</button>
+        </div>
+        <div class="toggle-group" role="group" aria-label="Language">
+          <button type="button" class="toggle-btn" data-lang-btn="en">EN</button>
+          <button type="button" class="toggle-btn" data-lang-btn="ta">தமிழ்</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="meta-strip">
+      <span class="meta-pill"><span class="pulse-dot"></span>OSRM + 300M CORRIDOR SCAN</span>
+      <span data-i18n="synthetic_notice">Prototype Notice: Risk model trained on 5,000 synthetic Tamil Nadu records (Coimbatore, Pollachi, Tiruppur, Salem). Not official police data.</span>
+    </div>
+
+    <section class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h1 class="section-heading" data-i18n="route_title">Check My Route Safety</h1>
+          <div class="item-meta" data-i18n="route_subtitle">
+            Click twice on the map (Start then End) or select a Tamil Nadu corridor preset to inspect hotspots within 300 m.
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="field-group" style="flex: 2 1 260px;">
+          <label class="field-label" for="route-preset" data-i18n="lbl_preset">Corridor Preset</label>
+          <select id="route-preset" class="field-select"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="route-hour" data-i18n="lbl_hour">Hour (0-23)</label>
+          <select id="route-hour" class="field-select">
+            <option value="8">08:00 AM</option>
+            <option value="14">02:00 PM</option>
+            <option value="19">07:00 PM</option>
+            <option value="21" selected>09:00 PM</option>
+            <option value="23">11:00 PM</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="route-weather" data-i18n="lbl_weather">Weather</label>
+          <select id="route-weather" class="field-select">
+            <option value="clear" data-i18n="weather_clear">Clear</option>
+            <option value="rain" data-i18n="weather_rain">Rain</option>
+            <option value="fog" data-i18n="weather_fog">Fog</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <button id="btn-check-route" type="button" class="btn-primary" data-i18n="btn_check_route">Check Route Risk</button>
+        <button id="btn-sim-ride" type="button" class="btn-danger" data-i18n="btn_sim_ride">Simulate Ride</button>
+        <button id="btn-clear-route" type="button" class="btn-secondary" data-i18n="btn_clear_route">Clear Points</button>
+        <span id="selected-points-label" class="item-meta mono"></span>
+      </div>
+
+      <div id="sim-live-banner" class="sim-banner">
+        <div class="sim-status-row">
+          <span class="sim-status"><span class="pulse-dot"></span>LIVE TELEMETRY SIMULATION</span>
+        </div>
+        <div id="sim-live-text" data-i18n="sim_idle">Press 'Simulate Ride' after checking a route to preview live hotspot alerts.</div>
+        <div class="progress-track">
+          <div id="sim-progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="split-grid">
+      <div class="panel-card">
+        <div id="route-map" class="map-box"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="safety_score_title">Trip Safety Score</h2>
+        </div>
+        <div id="route-score-card" class="item-card tilt-3d"></div>
+
+        <h3 class="panel-title" data-i18n="route_tips_title">Safety Tips for This Trip</h3>
+        <div id="route-tips-list" class="factor-list"></div>
+
+        <h3 class="panel-title" data-i18n="route_spots_title">High-Risk Spots Along Route (~300 m)</h3>
+        <div id="route-spots-list" class="card-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

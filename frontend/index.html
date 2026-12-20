@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeRide — Tamil Nadu Road Safety Risk Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="scene-3d-bg" aria-hidden="true">
+    <div class="horizon-glow"></div>
+    <div class="grid-floor-3d"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <a href="/" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M12 8v4"></path>
+              <path d="M12 16h.01"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">SafeRide</span>
+            <span class="brand-subtitle" data-i18n="brand_sub">Tamil Nadu Road Safety</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/" class="nav-link active" data-i18n="nav_map">Risk Map</a>
+        <a href="/route.html" class="nav-link" data-i18n="nav_route">Route Check</a>
+        <a href="/detect.html" class="nav-link" data-i18n="nav_detect">Violation AI</a>
+        <a href="/dashboard.html" class="nav-link" data-i18n="nav_dashboard">Dashboard</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="toggle-group" role="group" aria-label="User Mode">
+          <button type="button" class="toggle-btn" data-mode-btn="two_wheeler" data-i18n="mode_two_wheeler">Two-Wheeler</button>
+          <button type="button" class="toggle-btn" data-mode-btn="pedestrian" data-i18n="mode_pedestrian">Pedestrian</button>
+        </div>
+        <div class="toggle-group" role="group" aria-label="Language">
+          <button type="button" class="toggle-btn" data-lang-btn="en">EN</button>
+          <button type="button" class="toggle-btn" data-lang-btn="ta">தமிழ்</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <section class="hero-card">
+      <div class="hero-top">
+        <span class="hero-kicker"><span class="pulse-dot red"></span><span data-i18n="hero_kicker">Protecting Two-Wheeler Riders &amp; Pedestrians</span></span>
+        <h1 class="hero-title" data-i18n="hero_title">Corridor Risk Intelligence Across Western Tamil Nadu</h1>
+        <p class="hero-subtitle" data-i18n="hero_subtitle">
+          Predicting high-risk stretches across Coimbatore, Pollachi, Tiruppur, and Salem by time, lighting, weather, and road type.
+        </p>
+        <div class="hero-source" data-i18n="hero_source">Source: MoRTH road accident report 2024</div>
+      </div>
+
+      <div class="hero-right">
+        <div class="radar-3d-stage" aria-hidden="true">
+          <div class="radar-hud-tag">3D CORRIDOR TELEMETRY // TN-WEST</div>
+          <div class="radar-road-slab">
+            <div class="radar-lane-dash"></div>
+            <div class="radar-beacon beacon-green"></div>
+            <div class="radar-beacon beacon-red"></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-red tilt-3d">
+            <div class="kpi-value" data-countup="46.2" data-suffix="%">46.2%</div>
+            <div class="kpi-label" data-i18n="kpi_tw_label">of road deaths in India were two-wheeler occupants</div>
+          </div>
+          <div class="kpi-card tilt-3d">
+            <div class="kpi-value" data-countup="20.6" data-suffix="%">20.6%</div>
+            <div class="kpi-label" data-i18n="kpi_ped_label">of road deaths in India were pedestrians</div>
+          </div>
+          <div class="kpi-card kpi-red tilt-3d">
+            <div class="kpi-value" data-countup="66.1" data-suffix="%">66.1%</div>
+            <div class="kpi-label" data-i18n="kpi_age_label">of victims were aged 18–45 years</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="meta-strip">
+      <span class="meta-pill"><span class="pulse-dot"></span>SYNTHETIC MODEL DATA</span>
+      <span data-i18n="synthetic_notice">Prototype Notice: Risk model trained on 5,000 synthetic Tamil Nadu records (Coimbatore, Pollachi, Tiruppur, Salem). Not official police data.</span>
+    </div>
+
+    <section class="split-grid">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="map_title">Tamil Nadu Corridor Risk Map</h2>
+          <div class="city-chips">
+            <button type="button" class="chip-btn active" data-city-filter="All" data-i18n="city_all">All Cities</button>
+            <button type="button" class="chip-btn" data-city-filter="Coimbatore">Coimbatore</button>
+            <button type="button" class="chip-btn" data-city-filter="Pollachi">Pollachi</button>
+            <button type="button" class="chip-btn" data-city-filter="Tiruppur">Tiruppur</button>
+            <button type="button" class="chip-btn" data-city-filter="Salem">Salem</button>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="field-group">
+            <label class="field-label" for="map-hour" data-i18n="lbl_hour">Hour (0-23)</label>
+            <select id="map-hour" class="field-select">
+              <option value="9">09:00 AM (Morning Rush)</option>
+              <option value="14">02:00 PM (Daylight)</option>
+              <option value="18">06:00 PM (Dusk)</option>
+              <option value="20" selected>08:00 PM (Evening Peak)</option>
+              <option value="23">11:00 PM (Late Night)</option>
+              <option value="2">02:00 AM (Night)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="map-weather" data-i18n="lbl_weather">Weather</label>
+            <select id="map-weather" class="field-select">
+              <option value="clear" data-i18n="weather_clear">Clear</option>
+              <option value="rain" data-i18n="weather_rain">Rain</option>
+              <option value="fog" data-i18n="weather_fog">Fog</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="risk-map" class="map-box"></div>
+
+        <div class="map-legend">
+          <span class="legend-item"><span class="dot dot-low"></span><span data-i18n="legend_low">Low Risk (0-37)</span></span>
+          <span class="legend-item"><span class="dot dot-medium"></span><span data-i18n="legend_med">Medium Risk (38-67)</span></span>
+          <span class="legend-item"><span class="dot dot-high"></span><span data-i18n="legend_high">High Risk (68-100)</span></span>
+        </div>
+
+        <div id="spot-detail-card" class="item-card tilt-3d">
+          <div class="item-meta" data-i18n="spot_hint">Click any colored hotspot on the map to inspect its risk details.</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="quick_title">Point Risk Predictor &amp; Live Alert</h2>
+        </div>
+        <div class="controls-bar">
+          <div class="field-group">
+            <label class="field-label" for="pred-lat" data-i18n="lbl_lat">Latitude</label>
+            <input id="pred-lat" class="field-input mono" type="number" step="0.0001" value="11.0695" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pred-lon" data-i18n="lbl_lon">Longitude</label>
+            <input id="pred-lon" class="field-input mono" type="number" step="0.0001" value="77.0894" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pred-road" data-i18n="lbl_road">Road Type</label>
+            <select id="pred-road" class="field-select">
+              <option value="urban" data-i18n="road_urban">Urban</option>
+              <option value="highway" selected data-i18n="road_highway">Highway</option>
+              <option value="rural" data-i18n="road_rural">Rural</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pred-light" data-i18n="lbl_lighting">Lighting</label>
+            <select id="pred-light" class="field-select">
+              <option value="day" data-i18n="light_day">Daylight</option>
+              <option value="night_lit" data-i18n="light_lit">Night (Lit)</option>
+              <option value="night_unlit" selected data-i18n="light_unlit">Night (Unlit)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pred-junc" data-i18n="lbl_junction">Near Junction</label>
+            <select id="pred-junc" class="field-select">
+              <option value="1" selected data-i18n="yes">Yes</option>
+              <option value="0" data-i18n="no">No</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btn-predict-risk" type="button" class="btn-primary" data-i18n="btn_predict">
+          Predict Risk Score
+        </button>
+
+        <div id="predict-result" class="card-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

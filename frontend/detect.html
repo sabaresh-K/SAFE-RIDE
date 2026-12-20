@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeRide — Traffic Violation Detection</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="scene-3d-bg" aria-hidden="true">
+    <div class="horizon-glow"></div>
+    <div class="grid-floor-3d"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <a href="/" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M12 8v4"></path>
+              <path d="M12 16h.01"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">SafeRide</span>
+            <span class="brand-subtitle" data-i18n="brand_sub">Tamil Nadu Road Safety</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/" class="nav-link" data-i18n="nav_map">Risk Map</a>
+        <a href="/route.html" class="nav-link" data-i18n="nav_route">Route Check</a>
+        <a href="/detect.html" class="nav-link active" data-i18n="nav_detect">Violation AI</a>
+        <a href="/dashboard.html" class="nav-link" data-i18n="nav_dashboard">Dashboard</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="toggle-group" role="group" aria-label="User Mode">
+          <button type="button" class="toggle-btn" data-mode-btn="two_wheeler" data-i18n="mode_two_wheeler">Two-Wheeler</button>
+          <button type="button" class="toggle-btn" data-mode-btn="pedestrian" data-i18n="mode_pedestrian">Pedestrian</button>
+        </div>
+        <div class="toggle-group" role="group" aria-label="Language">
+          <button type="button" class="toggle-btn" data-lang-btn="en">EN</button>
+          <button type="button" class="toggle-btn" data-lang-btn="ta">தமிழ்</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="meta-strip">
+      <span class="meta-pill"><span class="pulse-dot"></span>YOLOV8N COCO + DEMO HELMET HEURISTIC</span>
+      <span data-i18n="detect_disclaimer">Limitation Notice: YOLOv8n COCO detects motorcycles and people accurately, but has no native helmet class. Unless models/helmet.pt is provided, helmet checks use a head-region heuristic labeled 'demo estimate'.</span>
+    </div>
+
+    <section class="split-grid">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h1 class="section-heading" data-i18n="detect_title">Traffic Violation Detection (YOLOv8n)</h1>
+            <div class="item-meta" data-i18n="detect_subtitle">
+              Upload a traffic photo or short video (up to ~30 seconds) to detect motorcycles, riders, triple riding, and helmet demo estimates.
+            </div>
+          </div>
+        </div>
+
+        <form id="detect-form" class="upload-zone">
+          <div class="field-group" style="width: 100%;">
+            <label class="field-label" for="media-file">Traffic Image (.jpg, .png) or Short Video (.mp4, &le; 30s)</label>
+            <input id="media-file" class="field-input" type="file" accept="image/*,video/*" required />
+          </div>
+          <button id="btn-analyze-media" type="submit" class="btn-primary" data-i18n="detect_btn">Analyze Footage</button>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">Model Configuration &amp; Custom Weights</h2>
+        </div>
+        <div class="item-card tilt-3d">
+          <div class="item-title">Detection Pipeline Order</div>
+          <div class="item-meta">
+            1. <strong>YOLOv8n (COCO)</strong> detects <code>motorcycle</code> and <code>person</code>, associating riders via bounding-box overlap.<br />
+            2. <strong>Triple Riding</strong> triggers whenever &ge; 3 riders share one motorcycle.<br />
+            3. <strong>No Helmet</strong> uses <code>models/helmet.pt</code> when present; otherwise runs a head-region check labeled <code>demo estimate</code>.
+          </div>
+        </div>
+        <div class="item-card tilt-3d">
+          <div class="item-title">How to Upgrade Helmet Accuracy with Custom Weights</div>
+          <div class="item-meta">
+            Fine-tune YOLOv8n on a public Helmet Detection dataset from Roboflow Universe or Kaggle (classes: <code>with_helmet</code>, <code>without_helmet</code>) and place the exported weights at <code>saferide/models/helmet.pt</code>. SafeRide loads it automatically.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="detect-summary" class="card-list"></section>
+    <section id="detect-frames" class="frames-grid"></section>
+  </main>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

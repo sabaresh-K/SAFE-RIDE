@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeRide — Authority Action Dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="scene-3d-bg" aria-hidden="true">
+    <div class="horizon-glow"></div>
+    <div class="grid-floor-3d"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <a href="/" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M12 8v4"></path>
+              <path d="M12 16h.01"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">SafeRide</span>
+            <span class="brand-subtitle" data-i18n="brand_sub">Tamil Nadu Road Safety</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/" class="nav-link" data-i18n="nav_map">Risk Map</a>
+        <a href="/route.html" class="nav-link" data-i18n="nav_route">Route Check</a>
+        <a href="/detect.html" class="nav-link" data-i18n="nav_detect">Violation AI</a>
+        <a href="/dashboard.html" class="nav-link active" data-i18n="nav_dashboard">Dashboard</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="toggle-group" role="group" aria-label="User Mode">
+          <button type="button" class="toggle-btn" data-mode-btn="two_wheeler" data-i18n="mode_two_wheeler">Two-Wheeler</button>
+          <button type="button" class="toggle-btn" data-mode-btn="pedestrian" data-i18n="mode_pedestrian">Pedestrian</button>
+        </div>
+        <div class="toggle-group" role="group" aria-label="Language">
+          <button type="button" class="toggle-btn" data-lang-btn="en">EN</button>
+          <button type="button" class="toggle-btn" data-lang-btn="ta">தமிழ்</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="meta-strip">
+      <span class="meta-pill"><span class="pulse-dot"></span>COIMBATORE • POLLACHI • TIRUPPUR • SALEM</span>
+      <span data-i18n="synthetic_notice">Prototype Notice: Risk model trained on 5,000 synthetic Tamil Nadu records (Coimbatore, Pollachi, Tiruppur, Salem). Not official police data.</span>
+    </div>
+
+    <section class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h1 class="section-heading" data-i18n="dash_title">Authority Action Dashboard</h1>
+          <div class="item-meta" data-i18n="dash_subtitle">
+            Prioritized junctions, 24-hour risk profile, and recorded violation counts across Coimbatore, Pollachi, Tiruppur, and Salem.
+          </div>
+        </div>
+        <span class="meta-pill"><span class="pulse-dot red"></span>EVALUATION WINDOW: 20:00 PEAK</span>
+      </div>
+      <div id="dash-stats-grid" class="stat-grid"></div>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-header">
+        <h2 class="panel-title" data-i18n="hourly_title">24-Hour Network Risk Profile (3D Isometric)</h2>
+        <div class="map-legend">
+          <span class="legend-item"><span class="dot dot-low"></span><span data-i18n="legend_low">Low Risk</span></span>
+          <span class="legend-item"><span class="dot dot-medium"></span><span data-i18n="legend_med">Medium Risk</span></span>
+          <span class="legend-item"><span class="dot dot-high"></span><span data-i18n="legend_high">High Risk</span></span>
+        </div>
+      </div>
+      <div class="chart-shell">
+        <div class="chart-yaxis" aria-hidden="true">
+          <div>100</div>
+          <div>75</div>
+          <div>50</div>
+          <div>25</div>
+          <div>0</div>
+        </div>
+        <div id="dash-hourly-chart" class="hourly-chart" aria-label="24-hour risk bar chart"></div>
+      </div>
+    </section>
+
+    <section class="split-grid">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="top10_title">Top 10 Riskiest Junctions &amp; Recommended Actions</h2>
+        </div>
+        <div class="div-grid-wrap">
+          <div class="div-grid-header">
+            <div>#</div>
+            <div>Corridor / City</div>
+            <div>Road</div>
+            <div>Recommended Action</div>
+            <div>Risk Score</div>
+          </div>
+          <div id="dash-top10"></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="actions_title">Recommended Authority Interventions</h2>
+        </div>
+        <div id="dash-actions-summary" class="card-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
